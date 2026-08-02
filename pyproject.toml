@@ -1,0 +1,35 @@
+[project]
+name = "llm-practice"
+version = "0.1.0"
+description = "GPT-2 from scratch in NumPy, with karpathy/llm.c as the answer key"
+requires-python = ">=3.14"
+
+# NumPy is the ONLY runtime dependency. That is the point of this project:
+# every layer in practice/ is written by hand against numpy alone.
+dependencies = ["numpy>=2.5"]
+
+[dependency-groups]
+# torch is a TEST-ONLY dependency. It is the reference implementation that
+# practice/tests/ compares against — it must never be imported from practice/
+# itself. Keeping it out of [project.dependencies] makes that structural.
+dev = ["torch>=2.13", "pytest>=8.0"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["practice/tests"]
+addopts = "-q"
+# The project is not installed (package = false above), so put the repo root on
+# sys.path for tests. Without this, `import practice` fails inside pytest.
+pythonpath = ["."]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+# CPU-only torch: it is only ever the reference in tests, so the ~2GB CUDA
+# build buys nothing. The 4090 gets used from ticket 19 onward via nvcc, not torch.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
